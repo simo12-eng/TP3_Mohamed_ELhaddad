@@ -10,9 +10,10 @@ Le navigateur effectue une nouvelle requête GET après le POST. Si l'utilisateu
 
 nom du patterne : PRG (Post/Redirect/Get).
 
-Q3-avec ${produit.nom}; le navigateur il interprete le message JS il affiche l'alert
-par contre si on utilise <c:out value="${produit.nom}"/> EL il echape les balise html '<>',
+Q3-avec "${produit.nom}"; le navigateur il interprete le message JS il affiche l'alert
+par contre si on utilise "<c:out value="${produit.nom}"/>" EL il echape les balise html '<>',
 donc le script ne s'execute pas
+<br><br>
 Q4-
 le filtre permet de centraliser le code dans une seule servlet au lieu de repeter dans chaqu'un
 Il y a 2 autre avantages :
