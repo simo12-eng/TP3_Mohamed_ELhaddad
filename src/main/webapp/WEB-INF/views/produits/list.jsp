@@ -15,7 +15,23 @@
                   name="q"
                   placeholder="Rechercher un produit..."
                   value="<c:out value='${q}'/>"/>
+                 <select name="tri">
+                        <option value="nom" ${tri == 'nom' ? 'selected' : ''}>
+                            Nom (A-Z)
+                        </option>
 
+                        <option value="prix" ${tri == 'prix' ? 'selected' : ''}>
+                            Prix croissant
+                        </option>
+
+                        <option value="prix_desc" ${tri == 'prix_desc' ? 'selected' : ''}>
+                            Prix décroissant
+                        </option>
+
+                        <option value="stock" ${tri == 'stock' ? 'selected' : ''}>
+                            Stock
+                        </option>
+                    </select>
            <button type="submit">Rechercher</button>
        </form>
         <c:if test="${not empty sessionScope.flash}">
@@ -30,6 +46,7 @@
                         <p>Aucun produit disponible.</p>
              </c:when>
             <c:otherwise>
+
                  <table border="1">
                     <tr>
                         <th>Nom</th>
@@ -63,14 +80,25 @@
 
                             <td>
                                 <a href="${ctx}/produits?action=edit&id=${p.id}">Editer</a>
-                            </td>
-                            <td><form method="POST" action="${ctx}/produits?action=delete"
+
+                            <form method="POST" action="${ctx}/produits?action=delete"
                              onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
                                     <input type="hidden" name="id" value="<c:out value='${p.id}'/>">
                                     <button type="submit">Supprimer</button>
-                                </form></td>
+                                </form>
+
+                                <form action="{ctx}/ventes" method="POST">
+                                      <input type="hidden" name="produitId" value="${p.id}">
+
+                                        <input type="number" name="quantite"
+                                               min="1" required placeholder="Quantité">
+
+                                        <button type="submit">Vendre</button>
+                                </from>
+                             </td>
                         </tr>
                     </c:forEach>
+
 
                  </table>
             </c:otherwise>

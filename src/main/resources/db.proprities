@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/boutique?serverTimezone=Africa/Casablanca
+db.utilisateur=boutique
+db.motDePasse=boutique

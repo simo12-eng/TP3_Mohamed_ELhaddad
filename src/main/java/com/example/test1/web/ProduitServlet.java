@@ -1,7 +1,7 @@
 package com.example.test1.web;
 
+import com.example.test1.dao.ProduitDao;
 import com.example.test1.model.Produit;
-import com.example.test1.model.ProduitDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -10,18 +10,18 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @WebServlet("/produits")
 public class ProduitServlet extends HttpServlet {
-    private ProduitDAO dao;
+    private ProduitDao dao;
     @Override
     public void init() {
 
-            dao = (ProduitDAO) getServletContext().getAttribute("produitDAO");
+            dao = (ProduitDao) getServletContext().getAttribute("produitDao");
 
     }
 
@@ -49,9 +49,9 @@ public class ProduitServlet extends HttpServlet {
                 }
 
                 Long idd = Long.parseLong(id);
-                Produit p = dao.findById(idd);
+                Optional<Produit> p = dao.trouverParId(idd);
 
-                if (p == null) {
+                if (p.isEmpty()) {
                     resp.sendError(404);
                     return;
                 }
@@ -69,17 +69,9 @@ public class ProduitServlet extends HttpServlet {
         }
 
         String q = req.getParameter("q");
+        String tri = req.getParameter("tri");
 
-        List<Produit> produits = dao.findAll();
-
-        if (q != null && !q.isBlank()) {
-            String recherche = q.trim().toLowerCase();
-
-            produits = produits.stream()
-                    .filter(p -> p.getNom() != null &&
-                            p.getNom().toLowerCase().contains(recherche))
-                    .toList();
-        }
+        List<Produit> produits = dao.rechercher(q, tri);
 
         req.setAttribute("q", q);
         req.setAttribute("produits", produits);
@@ -99,12 +91,12 @@ public class ProduitServlet extends HttpServlet {
                     try {
                         String id = req.getParameter("id");
                         Long idd = Long.parseLong(id);
-                        Produit p = dao.findById(idd);
+                       Optional< Produit > p = dao.trouverParId(idd);
 
-                        if(p == null){
+                        if(p.isEmpty()){
                             resp.sendError(404);
                         }
-                        dao.delete(idd);
+                        dao.supprimer(idd);
 
                         req.getSession().setAttribute(
                                 "flash", "Produit supprimé avec succès"
@@ -206,16 +198,19 @@ public class ProduitServlet extends HttpServlet {
                             req.setAttribute("produit",p);
                             req.getRequestDispatcher("/WEB-INF/views/produits/form.jsp").forward(req,resp);
                             return;
+                                        }
+                        if (idd == null) {
+                            dao.creer(p);
+                        } else {
+                            dao.modifier(p);
                         }
-                    dao.save(p);
-
                         String message = (idd == null)
                                 ? "Produit ajouté avec succès"
                                 : "Produit modifié avec succès";
 
                         req.getSession().setAttribute("flash", message);
 
-                                        resp.sendRedirect(req.getContextPath() + "/produits");
+                        resp.sendRedirect(req.getContextPath() + "/produits");
                     return;
                 }
 
