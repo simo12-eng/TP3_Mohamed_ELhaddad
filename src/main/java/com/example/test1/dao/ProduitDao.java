@@ -13,4 +13,6 @@ public interface ProduitDao {
 
     void modifier(Produit produit);
     void supprimer(long id);
+    boolean existeDansVente(long produitId) throws DonneesException;
+
 }

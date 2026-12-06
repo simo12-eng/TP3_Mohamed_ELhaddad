@@ -91,10 +91,10 @@
                                       <input type="hidden" name="produitId" value="${p.id}">
 
                                         <input type="number" name="quantite"
-                                               min="1" required placeholder="Quantité">
+                                               min="1"  placeholder="Quantité">
 
                                         <button type="submit">Vendre</button>
-                                </from>
+                                </form>
                              </td>
                         </tr>
                     </c:forEach>

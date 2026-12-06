@@ -29,6 +29,9 @@ public class VenteServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         try {
+
+            System.out.println("produitId = " + req.getParameter("produitId"));
+            System.out.println("quantite = " + req.getParameter("quantite"));
             long produitId = Long.parseLong(req.getParameter("produitId"));
             int quantite = Integer.parseInt(req.getParameter("quantite"));
             venteDao.vendre(produitId,quantite);

@@ -184,4 +184,24 @@ public class ProduitDaoJdbc implements ProduitDao {
             throw new DonneesException("erreur lors de la suppression",e);
         }
     }
+
+    @Override
+    public boolean existeDansVente(long produitId) throws DonneesException {
+
+        String sql = "SELECT COUNT(*) FROM vente WHERE produit_id = ?";
+
+        try (Connection cn = FabriqueConnexion.getConnexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setLong(1, produitId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            throw new DonneesException("Erreur lors de la vérification des ventes", e);
+        }
+    }
 }

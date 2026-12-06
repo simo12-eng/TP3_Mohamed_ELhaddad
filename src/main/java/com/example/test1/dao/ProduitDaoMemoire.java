@@ -3,6 +3,10 @@ package com.example.test1.dao; // Garde ton package actuel
 import com.example.test1.model.Produit;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -76,5 +80,25 @@ public class ProduitDaoMemoire implements ProduitDao {
     @Override
     public void supprimer(long id) {
         produits.remove(id);
+    }
+
+    @Override
+    public boolean existeDansVente(long produitId) throws DonneesException {
+
+        String sql = "SELECT COUNT(*) FROM vente WHERE produit_id = ?";
+
+        try (Connection cn = FabriqueConnexion.getConnexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setLong(1, produitId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            throw new DonneesException("Erreur lors de la vérification des ventes", e);
+        }
     }
 }

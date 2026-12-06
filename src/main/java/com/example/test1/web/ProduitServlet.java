@@ -88,28 +88,48 @@ public class ProduitServlet extends HttpServlet {
                 req.setCharacterEncoding("UTF-8");
 
                 String action = req.getParameter("action");
-                if ("delete".equals(action)) {
+        if ("delete".equals(action)) {
 
-                    try {
-                        String id = req.getParameter("id");
-                        Long idd = Long.parseLong(id);
-                       Optional< Produit > p = dao.trouverParId(idd);
+            try {
+                String id = req.getParameter("id");
+                Long idd = Long.parseLong(id);
 
-                        if(p.isEmpty()){
-                            resp.sendError(404);
-                        }
-                        dao.supprimer(idd);
+                // 1. Vérifier si le produit existe
+                Optional<Produit> p = dao.trouverParId(idd);
 
-                        req.getSession().setAttribute(
-                                "flash", "Produit supprimé avec succès"
-                        );
-                        resp.sendRedirect(req.getContextPath()+"/produits");
-                        return;
-
-                    }catch (NumberFormatException | NullPointerException e) {
-                        resp.sendError(404);
-                    }
+                if (p.isEmpty()) {
+                    resp.sendError(404);
+                    return;
                 }
+
+                // 2. Vérifier si le produit possède des ventes
+                if (dao.existeDansVente(idd)) {
+                    req.getSession().setAttribute(
+                            "flash",
+                            "Impossible de supprimer ce produit : il possède déjà des ventes."
+                    );
+
+                    resp.sendRedirect(req.getContextPath() + "/produits");
+                    return;
+                }
+
+                // 3. Supprimer le produit
+                dao.supprimer(idd);
+
+                // 4. Afficher le message de succès
+                req.getSession().setAttribute(
+                        "flash",
+                        "Produit supprimé avec succès"
+                );
+
+                resp.sendRedirect(req.getContextPath() + "/produits");
+                return;
+
+            } catch (NumberFormatException | NullPointerException e) {
+                resp.sendError(404);
+                return;
+            }
+        }
 
 
                 if(action!=null){
