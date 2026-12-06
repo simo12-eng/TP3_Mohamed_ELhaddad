@@ -12,7 +12,7 @@ public final class FabriqueConnexion {
 
 
     static {
-        try(InputStream in = FabriqueConnexion.class.getResourceAsStream("/db.properties")) {
+        try(InputStream in = FabriqueConnexion.class.getResourceAsStream("/db.proprities")) {
             if (in == null) {
                 throw new IOException("Fichier db.properties introuvable");
             }

@@ -87,7 +87,7 @@
                                     <button type="submit">Supprimer</button>
                                 </form>
 
-                                <form action="{ctx}/ventes" method="POST">
+                                <form action="${ctx}/ventes" method="POST">
                                       <input type="hidden" name="produitId" value="${p.id}">
 
                                         <input type="number" name="quantite"

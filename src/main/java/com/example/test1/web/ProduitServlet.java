@@ -19,10 +19,12 @@ import java.util.Optional;
 public class ProduitServlet extends HttpServlet {
     private ProduitDao dao;
     @Override
-    public void init() {
+    public void init() throws ServletException {
 
-            dao = (ProduitDao) getServletContext().getAttribute("produitDao");
-
+            dao = (ProduitDao) getServletContext().getAttribute("produitDAO");
+            if (dao == null){
+                throw new ServletException("Erreur : produit non initialiser");
+            }
     }
 
     @Override
@@ -56,7 +58,7 @@ public class ProduitServlet extends HttpServlet {
                     return;
                 }
 
-                req.setAttribute("produit", p);
+                req.setAttribute("produit", p.get());
 
                 req.getRequestDispatcher("/WEB-INF/views/produits/form.jsp")
                         .forward(req, resp);
