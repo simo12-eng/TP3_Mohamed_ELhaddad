@@ -1,5 +1,6 @@
 package com.example.test1.dao;
 
+import com.example.test1.exception.DonneesException;
 import com.example.test1.model.Produit;
 
 import java.util.List;
@@ -14,5 +15,5 @@ public interface ProduitDao {
     void modifier(Produit produit);
     void supprimer(long id);
     boolean existeDansVente(long produitId) throws DonneesException;
-
+    boolean diminuerStock(long id, int quantite);
 }

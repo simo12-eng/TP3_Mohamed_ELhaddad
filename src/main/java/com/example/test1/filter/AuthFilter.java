@@ -8,8 +8,12 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-@WebFilter(urlPatterns = {"/dashboard", "/produits", "/produits/*"})
-public class AuthFilter implements Filter {
+@WebFilter(urlPatterns = {
+        "/dashboard",
+        "/produits",
+        "/produits/*",
+        "/panier"
+})public class AuthFilter implements Filter {
 
 
     @Override

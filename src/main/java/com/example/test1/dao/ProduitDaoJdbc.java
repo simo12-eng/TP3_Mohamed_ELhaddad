@@ -1,16 +1,23 @@
 package com.example.test1.dao;
 
+import com.example.test1.exception.DonneesException;
 import com.example.test1.model.Produit;
+import jakarta.annotation.Resource;
+import jakarta.enterprise.context.ApplicationScoped;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+@ApplicationScoped
 
 public class ProduitDaoJdbc implements ProduitDao {
 
 
+    @Resource(name ="jdbc/boutique")
+    private DataSource dataSource;
     private Produit versProduit(ResultSet resultSet) throws SQLException{
         Long id =resultSet.getLong("id");
         String nom = resultSet.getString("nom");
@@ -22,8 +29,30 @@ public class ProduitDaoJdbc implements ProduitDao {
     }
 
 
+    @Override
+    public boolean diminuerStock(long id, int quantite) {
 
+        String sql = """
+        UPDATE produit
+        SET stock = stock - ?
+        WHERE id = ? AND stock >= ?
+        """;
 
+        try (Connection cn = dataSource.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, quantite);
+            ps.setLong(2, id);
+            ps.setInt(3, quantite);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DonneesException(
+                    "Erreur lors de la diminution du stock", e
+            );
+        }
+    }
 
 
     @Override
@@ -32,7 +61,7 @@ public class ProduitDaoJdbc implements ProduitDao {
         String sql = "SELECT id, nom, description, prix, stock FROM produit";
         List<Produit> list = new ArrayList<>();
 
-        try (Connection c = FabriqueConnexion.getConnexion();
+        try (Connection c = dataSource.getConnection();
 
              PreparedStatement preparedStatement = c.prepareStatement(sql);
              ResultSet rs = preparedStatement.executeQuery()
@@ -70,7 +99,7 @@ public class ProduitDaoJdbc implements ProduitDao {
                 "ORDER BY " + ordre;
         List<Produit> produitList = new ArrayList<>();
 
-        try (Connection cn = FabriqueConnexion.getConnexion();
+        try (Connection cn = dataSource.getConnection();
 
              PreparedStatement ps = cn.prepareStatement(sql);
         ){
@@ -97,7 +126,7 @@ public class ProduitDaoJdbc implements ProduitDao {
     public Optional<Produit> trouverParId(long id) {
 
         String sql = "SELECT id,nom,description,prix,stock FROM produit WHERE id = ?";
-        try (Connection cn = FabriqueConnexion.getConnexion();
+        try (Connection cn = dataSource.getConnection();
             PreparedStatement ps = cn.prepareStatement(sql);
         ){
             ps.setLong(1,id);
@@ -119,7 +148,7 @@ public class ProduitDaoJdbc implements ProduitDao {
     public Produit creer(Produit produit) {
         String sql = "INSERT INTO produit (nom,description,prix,stock) VALUES(?,?,?,?)";
 
-        try (Connection connection = FabriqueConnexion.getConnexion();
+        try (Connection connection = dataSource.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ) {
             ps.setString(1,produit.getNom());
@@ -147,7 +176,7 @@ public class ProduitDaoJdbc implements ProduitDao {
     @Override
     public void modifier(Produit produit) {
         String sql = "UPDATE produit SET nom = ? , description = ? ,prix=?,stock = ? WHERE id = ?";
-        try (Connection cs = FabriqueConnexion.getConnexion();
+        try (Connection cs = dataSource.getConnection();
              PreparedStatement ps = cs.prepareStatement(sql);
         ) {
             ps.setString(1,produit.getNom());
@@ -170,7 +199,7 @@ public class ProduitDaoJdbc implements ProduitDao {
     public void supprimer(long id) {
 
         String sql = "DELETE FROM produit WHERE id = ?";
-        try (Connection cs = FabriqueConnexion.getConnexion();
+        try (Connection cs = dataSource.getConnection();
              PreparedStatement ps = cs.prepareStatement(sql);
         ){
 
@@ -190,7 +219,7 @@ public class ProduitDaoJdbc implements ProduitDao {
 
         String sql = "SELECT COUNT(*) FROM vente WHERE produit_id = ?";
 
-        try (Connection cn = FabriqueConnexion.getConnexion();
+        try (Connection cn = dataSource.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setLong(1, produitId);

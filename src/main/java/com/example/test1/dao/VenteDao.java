@@ -1,5 +1,9 @@
 package com.example.test1.dao;
 
 public interface VenteDao {
-    void vendre(Long produitId, int quantite);
+
+    void enregistrer(long produitId, int quantite);
+
+    long compterPourProduit(long produitId);
+
 }

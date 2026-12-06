@@ -1,7 +1,9 @@
 package com.example.test1.dao; // Garde ton package actuel
 
+import com.example.test1.exception.DonneesException;
 import com.example.test1.model.Produit;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,6 +18,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 public class ProduitDaoMemoire implements ProduitDao {
+
+    private DataSource dataSource;
     private final Map<Long, Produit> produits = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong(0);
 
@@ -99,6 +103,31 @@ public class ProduitDaoMemoire implements ProduitDao {
 
         } catch (SQLException e) {
             throw new DonneesException("Erreur lors de la vérification des ventes", e);
+        }
+    }
+
+    @Override
+    public boolean diminuerStock(long id, int quantite) {
+
+        String sql = """
+        UPDATE produit
+        SET stock = stock - ?
+        WHERE id = ? AND stock >= ?
+        """;
+
+        try (Connection cn = dataSource.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, quantite);
+            ps.setLong(2, id);
+            ps.setInt(3, quantite);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DonneesException(
+                    "Erreur lors de la diminution du stock", e
+            );
         }
     }
 }

@@ -95,6 +95,15 @@
 
                                         <button type="submit">Vendre</button>
                                 </form>
+                                <form action="${pageContext.request.contextPath}/panier" method="post">
+                                    <input type="hidden" name="action" value="ajouter">
+
+                                    <input type="hidden" name="produitId" value="${p.id}">
+
+                                    <input type="number" name="quantite" value="1" min="1" required>
+
+                                    <button type="submit">Au panier</button>
+                                </form>
                              </td>
                         </tr>
                     </c:forEach>
@@ -106,5 +115,8 @@
 
 
         <a href="${ctx}/dashboard">Retour au tableau de bord</a>
+        <a href="${ctx}/panier">
+            Voir mon panier
+        </a>
     </body>
 </html>

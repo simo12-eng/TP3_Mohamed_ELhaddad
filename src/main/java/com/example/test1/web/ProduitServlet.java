@@ -1,6 +1,8 @@
 package com.example.test1.web;
 
-import com.example.test1.dao.ProduitDao;
+import com.example.test1.exception.RegleMetierException;
+import com.example.test1.service.CatalogueService;
+import jakarta.ejb.EJB;
 import com.example.test1.model.Produit;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -17,15 +19,8 @@ import java.util.Optional;
 
 @WebServlet("/produits")
 public class ProduitServlet extends HttpServlet {
-    private ProduitDao dao;
-    @Override
-    public void init() throws ServletException {
-
-            dao = (ProduitDao) getServletContext().getAttribute("produitDAO");
-            if (dao == null){
-                throw new ServletException("Erreur : produit non initialiser");
-            }
-    }
+    @EJB
+    private CatalogueService catalogueService;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -51,8 +46,7 @@ public class ProduitServlet extends HttpServlet {
                 }
 
                 Long idd = Long.parseLong(id);
-                Optional<Produit> p = dao.trouverParId(idd);
-
+                Optional<Produit> p = catalogueService.trouver(idd);
                 if (p.isEmpty()) {
                     resp.sendError(404);
                     return;
@@ -73,8 +67,7 @@ public class ProduitServlet extends HttpServlet {
         String q = req.getParameter("q");
         String tri = req.getParameter("tri");
 
-        List<Produit> produits = dao.rechercher(q, tri);
-
+        List<Produit> produits = catalogueService.lister(q, tri);
         req.setAttribute("q", q);
         req.setAttribute("produits", produits);
 
@@ -92,43 +85,40 @@ public class ProduitServlet extends HttpServlet {
 
             try {
                 String id = req.getParameter("id");
+
+                if (id == null || id.isBlank()) {
+                    resp.sendError(404);
+                    return;
+                }
+
                 Long idd = Long.parseLong(id);
 
-                // 1. Vérifier si le produit existe
-                Optional<Produit> p = dao.trouverParId(idd);
+                // Vérifier si le produit existe
+                Optional<Produit> p = catalogueService.trouver(idd);
 
                 if (p.isEmpty()) {
                     resp.sendError(404);
                     return;
                 }
 
-                // 2. Vérifier si le produit possède des ventes
-                if (dao.existeDansVente(idd)) {
-                    req.getSession().setAttribute(
-                            "flash",
-                            "Impossible de supprimer ce produit : il possède déjà des ventes."
-                    );
+                // La vérification des ventes est faite par le service
+                catalogueService.supprimer(idd);
 
-                    resp.sendRedirect(req.getContextPath() + "/produits");
-                    return;
-                }
-
-                // 3. Supprimer le produit
-                dao.supprimer(idd);
-
-                // 4. Afficher le message de succès
                 req.getSession().setAttribute(
                         "flash",
                         "Produit supprimé avec succès"
                 );
 
-                resp.sendRedirect(req.getContextPath() + "/produits");
-                return;
-
-            } catch (NumberFormatException | NullPointerException e) {
+            } catch (NumberFormatException e) {
                 resp.sendError(404);
                 return;
+
+            } catch (RegleMetierException e) {
+                req.getSession().setAttribute("flash", e.getMessage());
             }
+
+            resp.sendRedirect(req.getContextPath() + "/produits");
+            return;
         }
 
 
@@ -221,11 +211,7 @@ public class ProduitServlet extends HttpServlet {
                             req.getRequestDispatcher("/WEB-INF/views/produits/form.jsp").forward(req,resp);
                             return;
                                         }
-                        if (idd == null) {
-                            dao.creer(p);
-                        } else {
-                            dao.modifier(p);
-                        }
+                          catalogueService.enregistrer(p);
                         String message = (idd == null)
                                 ? "Produit ajouté avec succès"
                                 : "Produit modifié avec succès";

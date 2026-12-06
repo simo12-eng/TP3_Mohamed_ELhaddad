@@ -1,4 +1,4 @@
-package com.example.test1.dao;
+package com.example.test1.exception;
 
 public class DonneesException extends RuntimeException {
     public DonneesException(String message) {
